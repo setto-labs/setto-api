@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package setto.service;
+
+option go_package = "github.com/setto-labs/setto-api/gen/service";
+
+import "google/api/annotations.proto";
+
+// PartnerService — 파트너 서비스 (파트너 인터셉터)
+// 이미 파트너인 유저/서버만 호출 가능
+service PartnerService {
+  // 파트너 프로필 조회 (JWT 또는 API Key, 파트너만)
+  rpc GetPartnerProfile(GetPartnerProfileRequest) returns (GetPartnerProfileResponse) {
+    option (google.api.http) = {
+      get: "/api/partner/profile"
+    };
+  }
+
+  // API Key 생성/재생성 (JWT만, 파트너만)
+  rpc GenerateAPIKey(GenerateAPIKeyRequest) returns (GenerateAPIKeyResponse) {
+    option (google.api.http) = {
+      post: "/api/partner/api-key"
+      body: "*"
+    };
+  }
+
+  // 사용자 신원인증 상태 조회 (JWT 또는 API Key, 파트너만)
+  // 상점 생성 전 전화번호 인증 여부 확인용
+  rpc GetUserVerificationStatus(GetUserVerificationStatusRequest) returns (GetUserVerificationStatusResponse) {
+    option (google.api.http) = {
+      get: "/api/partner/user/{user_id}/verification"
+    };
+  }
+
+  // 계정 연동 OTT 교환 (API Key, 파트너만)
+  // linkToken을 검증+소비하고 user_id + 인증 상태를 반환
+  rpc ExchangeAccountLinkToken(ExchangeAccountLinkTokenRequest) returns (ExchangeAccountLinkTokenResponse) {
+    option (google.api.http) = {
+      post: "/api/partner/exchange-link-token"
+      body: "*"
+    };
+  }
+}
+
+message GetPartnerProfileRequest {}
+
+message GetPartnerProfileResponse {
+  string name = 1;
+  string status = 2;
+  bool has_api_key = 3;
+  string api_key_prefix = 4;
+  int64 created_at = 5;
+}
+
+message GenerateAPIKeyRequest {}
+
+message GenerateAPIKeyResponse {
+  string api_key = 1;
+  string api_key_prefix = 2;
+}
+
+message GetUserVerificationStatusRequest {
+  string user_id = 1;  // Setto User ID
+}
+
+message GetUserVerificationStatusResponse {
+  bool is_phone_verified = 1;  // 전화번호 인증 완료 여부
+  int64 verified_at = 2;       // 인증 시점 (Unix ms, 0이면 미인증)
+}
+
+message ExchangeAccountLinkTokenRequest {
+  string link_token = 1;  // One-Time Token (scope: account_link)
+}
+
+message ExchangeAccountLinkTokenResponse {
+  string user_id = 1;           // Setto User ID
+  string email = 2;             // 인증된 이메일
+  bool is_phone_verified = 3;   // 전화번호 인증 완료 여부
+}

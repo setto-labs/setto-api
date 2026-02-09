@@ -1,0 +1,98 @@
+syntax = "proto3";
+
+package setto.service;
+
+import "error/common.proto";
+import "error/payment.proto";
+import "google/api/annotations.proto";
+
+option go_package = "github.com/setto-labs/setto-api/gen/service";
+
+// MerchantService - 머천트 관리 API (Partner Server에서 호출)
+// 인증: Partner API Key + One-Time Token
+service MerchantService {
+  // 머천트 등록 (Store 생성 시 호출)
+  rpc CreateMerchant(CreateMerchantRequest) returns (CreateMerchantResponse) {
+    option (google.api.http) = {
+      post: "/api/merchant"
+      body: "*"
+    };
+  }
+
+  // 머천트 조회
+  rpc GetMerchant(GetMerchantRequest) returns (GetMerchantResponse) {
+    option (google.api.http) = {
+      get: "/api/merchant/{merchant_id}"
+    };
+  }
+
+  // 머천트 수정
+  rpc UpdateMerchant(UpdateMerchantRequest) returns (UpdateMerchantResponse) {
+    option (google.api.http) = {
+      put: "/api/merchant/{merchant_id}"
+      body: "*"
+    };
+  }
+}
+
+// CreateMerchant - 머천트 등록 (Partner Server → Store 생성 시 호출)
+// 인증: Partner API Key
+//
+// 유저 식별 (둘 중 하나 필수):
+//   - one_time_token: 개인 파트너가 직접 생성 시 (OTT에서 user_id 추출)
+//   - email: 플랫폼 파트너가 대신 생성 시 (이메일로 유저 조회/생성 후 merchant 생성)
+//
+// 필드 길이 제한 (해킹 방지):
+//   - payout_evm_address: 42자 (0x + 40 hex)
+//   - payout_svm_address: 32-44자 (Base58)
+message CreateMerchantRequest {
+  string one_time_token = 1;              // One-Time Token (scope: CREATE_MERCHANT, user_id 포함, optional)
+  string payout_evm_address = 2;          // EVM 정산 주소 (42자)
+  string payout_svm_address = 3;          // Solana 정산 주소 (32-44자, 선택)
+  string fee_rate = 4;                    // 수수료율 (기본: 2.5)
+  string name = 5;                        // 머천트 이름
+  string email = 6;                       // 상점주 이메일 (유저 자동 조회/생성, OTT 없을 때 필수)
+}
+
+message CreateMerchantResponse {
+  setto.error.SystemError system_error = 1;
+  setto.error.PaymentError payment_error = 2;
+  setto.error.ValidationError validation_error = 3;  // 입력값 검증 에러
+
+  string merchant_id = 10;                // 생성된 merchant_id (ULID)
+}
+
+// GetMerchant - 머천트 정보 조회 (Partner Server에서 호출)
+// 인증: Partner API Key (OTT 불필요 - 조회만)
+message GetMerchantRequest {
+  string merchant_id = 1;                 // 머천트 ID (ULID)
+}
+
+message GetMerchantResponse {
+  setto.error.SystemError system_error = 1;
+  setto.error.PaymentError payment_error = 2;
+
+  string merchant_id = 10;                // 머천트 ID
+  string payout_evm_address = 11;         // EVM 정산 주소
+  string payout_svm_address = 12;         // Solana 정산 주소
+}
+
+// UpdateMerchant - 머천트 정보 수정 (Partner Server에서 호출)
+// 인증: Partner API Key + One-Time Token (scope: UPDATE_MERCHANT)
+// 수정 가능 필드: payout_evm_address, payout_svm_address
+message UpdateMerchantRequest {
+  string merchant_id = 1;                 // 머천트 ID (ULID)
+  string one_time_token = 2;              // One-Time Token (scope: UPDATE_MERCHANT)
+  string payout_evm_address = 3;          // EVM 정산 주소 (변경할 경우)
+  string payout_svm_address = 4;          // Solana 정산 주소 (변경할 경우)
+}
+
+message UpdateMerchantResponse {
+  setto.error.SystemError system_error = 1;
+  setto.error.PaymentError payment_error = 2;
+  setto.error.ValidationError validation_error = 3;
+
+  string merchant_id = 10;                // 머천트 ID
+  string payout_evm_address = 11;         // 수정된 EVM 정산 주소
+  string payout_svm_address = 12;         // 수정된 Solana 정산 주소
+}

@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package setto.error;
+
+option go_package = "github.com/setto-labs/setto-api/gen/error";
+
+// 시스템 에러
+enum SystemError {
+  SYSTEM_OK = 0;
+  SYSTEM_INTERNAL = 1;
+  SYSTEM_RPC_FAILED = 4;
+  SYSTEM_RATE_LIMITED = 5;
+}
+
+// Validation 에러
+enum ValidationError {
+  VALIDATION_OK = 0;
+  VALIDATION_REQUIRED_FIELD = 1;
+  VALIDATION_INVALID_FORMAT = 2;
+  VALIDATION_INVALID_ADDRESS = 3;
+  VALIDATION_INVALID_AMOUNT = 4;
+  VALIDATION_INVALID_CHAIN_ID = 5;
+
+  // ID 형식 검증 에러 (해킹 방지)
+  VALIDATION_INVALID_ID = 6;              // ULID/UUID 형식 오류 (store_id, product_id 등)
+  VALIDATION_INVALID_SHORT_CODE = 7;      // Short Code 형식 오류
+  VALIDATION_INVALID_STATUS = 8;          // 허용되지 않는 status 값
+  VALIDATION_INVALID_REQUEST = 9;         // 잘못된 요청 (JSON 파싱 실패 등)
+
+  // 길이 검증 에러 (해킹 방지) - 상수값은 shared/validation 참조
+  VALIDATION_NAME_TOO_SHORT = 10;
+  VALIDATION_NAME_TOO_LONG = 11;
+  VALIDATION_DESCRIPTION_TOO_LONG = 12;
+  VALIDATION_CATEGORY_TOO_LONG = 13;
+  VALIDATION_URL_TOO_LONG = 14;
+  VALIDATION_TAG_TOO_LONG = 15;           // 태그 길이 초과
+
+  // 이미지 업로드 검증 에러
+  VALIDATION_INVALID_IMAGE_TYPE = 16;       // 지원하지 않는 이미지 타입 (product_main, product_detail, store_logo)
+  VALIDATION_IMAGE_TOO_LARGE = 17;          // 파일 크기 초과
+  VALIDATION_IMAGE_INVALID_DIMENSIONS = 18; // 해상도 불일치 (width/height 규격 오류)
+  VALIDATION_IMAGE_INVALID_FORMAT = 19;     // 지원하지 않는 이미지 형식 (magic bytes 검증 실패)
+  VALIDATION_IMAGE_LIMIT_EXCEEDED = 20;     // 이미지 개수 제한 초과
+  VALIDATION_IMAGE_URL_INVALID = 21;        // 이미지 URL prefix가 올바르지 않음
+}
+
+// 리소스 에러 (공통)
+enum ResourceError {
+  RESOURCE_OK = 0;
+  RESOURCE_NOT_FOUND = 1;                 // 리소스를 찾을 수 없음
+  RESOURCE_FORBIDDEN = 2;                 // 접근 권한 없음
+  RESOURCE_ALREADY_EXISTS = 3;            // 이미 존재하는 리소스
+  RESOURCE_CONFLICT = 4;                  // 리소스 충돌
+}

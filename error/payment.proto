@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package setto.error;
+
+option go_package = "github.com/setto-labs/setto-api/gen/error";
+
+// 결제 에러 (파트너 API에서 반환되는 에러만 포함)
+enum PaymentError {
+  PAYMENT_OK = 0;
+  PAYMENT_NOT_FOUND = 1;
+  PAYMENT_MERCHANT_NOT_FOUND = 5;
+
+  // Merchant 생성 관련 에러
+  PAYMENT_MERCHANT_NAME_REQUIRED = 11;     // name 필수
+  PAYMENT_PAYOUT_ADDRESS_REQUIRED = 12;    // payout_evm_address 또는 payout_svm_address 중 하나 필수
+  PAYMENT_INVALID_EVM_ADDRESS = 13;        // EVM 주소 형식 오류
+  PAYMENT_INVALID_SVM_ADDRESS = 14;        // SVM(Solana) 주소 형식 오류
+
+  // One-Time Token 관련 에러
+  PAYMENT_OTT_REQUIRED = 20;               // One-Time Token 필수
+  PAYMENT_OTT_INVALID = 21;                // OTT 형식 또는 서명 오류
+  PAYMENT_OTT_EXPIRED = 22;                // OTT 만료
+  PAYMENT_OTT_ALREADY_USED = 23;           // OTT 이미 사용됨
+  PAYMENT_OTT_SCOPE_MISMATCH = 24;         // OTT scope 불일치
+
+  // 비즈니스 제한 에러
+  PAYMENT_STORE_LIMIT_EXCEEDED = 30;       // 사용자당 최대 스토어 수 초과
+
+  // 결제 금액 관련 에러
+  PAYMENT_AMOUNT_REQUIRED = 40;            // 금액 필수
+  PAYMENT_AMOUNT_TOO_LOW = 41;             // 금액이 최소값($1) 미만
+  PAYMENT_AMOUNT_TOO_HIGH = 42;            // 금액이 최대값($3000) 초과
+  PAYMENT_AMOUNT_INVALID_FORMAT = 43;      // 금액 형식 오류 (숫자가 아님)
+
+  // 상품 관련 에러
+  PAYMENT_PRODUCT_NAME_REQUIRED = 44;      // 상품명 필수
+  PAYMENT_PRODUCT_NAME_TOO_SHORT = 45;     // 상품명이 최소 길이 미만
+  PAYMENT_PRODUCT_NAME_TOO_LONG = 46;      // 상품명이 최대 길이 초과
+  PAYMENT_PRODUCT_DESC_TOO_LONG = 47;      // 상품 설명이 최대 길이 초과
+  PAYMENT_INVALID_STOCK = 48;              // 재고 수량이 유효하지 않음 (-1 또는 0 이상)
+  PAYMENT_PRODUCT_TAG_TOO_LONG = 49;       // 상품 태그가 최대 길이 초과
+  PAYMENT_PRODUCT_MAIN_IMAGES_TOO_MANY = 50; // 메인 이미지 개수 초과
+  PAYMENT_PRODUCT_DETAIL_IMAGES_TOO_MANY = 51; // 상세 이미지 개수 초과
+  PAYMENT_PRODUCT_LIMIT_EXCEEDED = 52;     // 스토어당 최대 상품 수 초과
+}
